@@ -46,6 +46,11 @@ public class User {
 
     public void rename(String name) { this.name = name; }
 
+    public void setAiConsent(boolean consent) {
+        this.aiConsent = consent;
+        this.aiConsentAt = consent ? LocalDateTime.now() : null;
+    }
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }

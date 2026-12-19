@@ -12,6 +12,7 @@ export const manualFields = [
   { name: 'region', label: '근무 지역', type: 'text' },
   { name: 'employmentType', label: '고용 형태', type: 'text' },
   { name: 'careerRequirement', label: '경력 조건', type: 'text', hint: '예: 신입, 경력 3년 이상' },
+  { name: 'body', label: '공고 본문 (선택)', type: 'textarea', wide: true, hint: '원문 페이지의 본문을 복사해 붙여넣으면 AI가 요구조건을 뽑아 점수에 반영합니다. 서버가 원문을 가져오지는 않습니다.' },
 ]
 
 export default function ManualJobForm({ job, onSaved, onCancel }) {

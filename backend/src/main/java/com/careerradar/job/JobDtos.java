@@ -37,5 +37,6 @@ public final class JobDtos {
             LocalDate deadlineAt,
             @Size(max = 300) String region,
             @Size(max = 100) String employmentType,
-            @Size(max = 100) String careerRequirement) {}
+            @Size(max = 100) String careerRequirement,
+            @Size(max = 20000, message = "본문은 20,000자까지 붙여넣을 수 있어요.") String body) {}
 }

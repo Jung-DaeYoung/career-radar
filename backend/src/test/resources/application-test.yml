@@ -1,6 +1,10 @@
 spring:
   datasource:
     url: ${DB_TEST_URL}
+ai:
+  daily-limit: 5
+  gemini:
+    api-key: ""   # never call the real API from tests
 collect:
   mock:
     enabled: true

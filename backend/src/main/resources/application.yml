@@ -13,6 +13,17 @@ jwt:
   secret: ${JWT_SECRET}
   expiry: 2h
 
+matching:
+  # rule-based score weights (points out of 100); see docs/AI_MATCHING.md
+  weights: { skill: 30, duty: 25, project: 20, experience: 10, condition: 10, preferred: 5 }
+
+ai:
+  # LLM calls per day across all users (requirements + explanations); past it, scores still work
+  daily-limit: ${AI_DAILY_LIMIT:100}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
+
 collect:
   mock:
     enabled: ${COLLECT_MOCK_ENABLED:false}

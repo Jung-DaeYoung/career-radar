@@ -57,6 +57,9 @@ public class JobPost {
     private String dedupKey;
     private Long duplicateOfId;
 
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    private AiRequirements aiRequirements;
+
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "job_post_skills", joinColumns = @JoinColumn(name = "job_post_id"))
     private Set<Skill> skills = new HashSet<>();
@@ -93,6 +96,7 @@ public class JobPost {
         dedupKey = JobKeys.dedupKey(companyName, title);
         lastCheckedAt = now;
         if (changed) {
+            aiRequirements = null; // made from the old body
             skills.clear();
             c.keywords().forEach(k -> skills.add(new Skill(k, "KEYWORD")));
         }
@@ -100,6 +104,17 @@ public class JobPost {
     }
 
     public void markDuplicateOf(Long id) { this.duplicateOfId = id; }
+
+    /** Stores verified LLM requirements and exposes their skills as REQUIRED / PREFERRED next to the source keywords. */
+    public void setAiRequirements(AiRequirements r) {
+        aiRequirements = r;
+        skills.removeIf(s -> !"KEYWORD".equals(s.kind()));
+        r.requiredSkills().forEach(i -> skills.add(new Skill(i.text(), "REQUIRED")));
+        r.preferredSkills().forEach(i -> skills.add(new Skill(i.text(), "PREFERRED")));
+    }
+
+    public AiRequirements getAiRequirements() { return aiRequirements; }
+    public String getContentHash() { return contentHash; }
 
     private static String cut(String s, int max) {
         return s == null || s.length() <= max ? s : s.substring(0, max - 1) + "…";

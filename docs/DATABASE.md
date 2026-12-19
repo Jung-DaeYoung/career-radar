@@ -164,14 +164,18 @@ erDiagram
         bigint id PK
         bigint user_id FK
         bigint job_post_id FK
-        datetime profile_updated_at "재계산 판단용, Phase 4 확정"
-        decimal total_score
-        json score_breakdown
-        json matched_skills
-        json missing_skills
-        varchar required_check "MET|NOT_MET|UNKNOWN"
-        json ai_explanation "nullable"
+        char input_hash "근거 프롬프트 sha1 — 입력이 같으면 재사용"
+        json ai_explanation
         datetime created_at
+    }
+    llm_calls {
+        bigint id PK
+        varchar purpose "EXTRACT|EXPLAIN"
+        datetime called_at
+        boolean success
+        int input_tokens
+        int output_tokens
+        int latency_ms
     }
     bookmarks {
         bigint user_id PK,FK
@@ -209,7 +213,8 @@ erDiagram
 | job_posts | 통합 공고 (`owner_user_id` 있으면 사용자 수동 저장 링크) | 공용 / 사용자 |
 | job_post_skills | 공고 기술. `KEYWORD`=소스 제공 키워드(사람인 `keyword`), `REQUIRED/PREFERRED`=Phase 4 LLM 추출 | 공용 |
 | crawl_runs | 수집 실행 기록 (성공/실패/건수/재시도) | 공용 |
-| job_matches | 추천 결과 스냅샷 | 사용자 |
+| job_matches | AI 추천 근거 캐시 (점수는 저장하지 않고 요청마다 규칙으로 계산) | 사용자 |
+| llm_calls | LLM 호출 기록 (일일 상한·비용 추적, 본문 미저장) | 공용 |
 | bookmarks | 관심 공고 | 사용자 |
 | applications | 지원 현황 (공고당 1건) | 사용자 |
 | application_status_history | 상태 변경 이력 | 사용자 |
@@ -228,7 +233,8 @@ erDiagram
 | job_posts | `INDEX(collected_at)` | 신규 수집 공고 |
 | job_posts | `INDEX(owner_user_id)`, FK `ON DELETE CASCADE` | 수동 저장 링크 접근 제어·삭제 |
 | job_post_skills | `INDEX(name_normalized)` | 기술 스택 검색 |
-| job_matches | `INDEX(user_id, total_score DESC)` | TOP N (재계산 기준은 Phase 4에서 확정) |
+| job_matches | `UNIQUE(user_id, job_post_id)` | 공고당 근거 1건 |
+| llm_calls | `INDEX(called_at)` | 오늘 호출 수 |
 | applications | `UNIQUE(user_id, job_post_id)`, `INDEX(user_id, status)` | 지원 현황 |
 | crawl_runs | `INDEX(source_id, started_at DESC)` | 마지막 수집 시간 |
 | 사용자 소유 FK | `ON DELETE CASCADE` | 계정 삭제 |

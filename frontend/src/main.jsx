@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import JobDetail from './pages/jobs/JobDetail'
 import Jobs from './pages/jobs/Jobs'
+import Matches from './pages/Matches'
 import Profile from './pages/Profile'
 import Sources from './pages/Sources'
 import Settings from './pages/Settings'
@@ -34,6 +35,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/signup" element={<GuestOnly><Signup /></GuestOnly>} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<Dashboard />} />
+            <Route path="matches" element={<Matches />} />
             <Route path="jobs" element={<Jobs />} />
             <Route path="jobs/:id" element={<JobDetail />} />
             <Route path="profile" element={<Profile />} />

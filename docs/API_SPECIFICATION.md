@@ -50,7 +50,7 @@ Base: `/api`. JSON. 인증 필요 엔드포인트는 `Authorization: Bearer <JWT
 | POST | /jobs/manual | API 없는 사이트 공고 수동 저장 `{url, companyName, title, deadlineAt, region, employmentType, careerRequirement}` — 서버는 URL을 가져오지 않음, 본인만 조회 (메모는 Phase 5 지원 현황에서) |
 | PUT / DELETE | /jobs/manual/{id} | 본인 수동 저장 공고 수정/삭제 |
 
-`/jobs` 결과 = 공용 수집 공고 + 본인 수동 저장 공고, 중복 공고는 대표 1건만. 검색 파라미터: `q`(회사/제목), `skills`(콤마, 키워드 일치), `region`, `career`(NEW/EXPERIENCED), `employmentType`, `deadlineBefore`(YYYY-MM-DD), `source`, `status`(OPEN 기본 / CLOSED / ALL), `sort`(`collected` 기본 / `deadline`), `page`, `size`(≤100). `minScore`, `sort=score`는 Phase 4.
+`/jobs` 결과 = 공용 수집 공고 + 본인 수동 저장 공고, 중복 공고는 대표 1건만. 검색 파라미터: `q`(회사/제목), `skills`(콤마, 키워드 일치), `region`, `career`(NEW/EXPERIENCED), `employmentType`, `deadlineBefore`(YYYY-MM-DD), `source`, `status`(OPEN 기본 / CLOSED / ALL), `sort`(`collected` 기본 / `deadline`), `page`, `size`(≤100). 점수 기준 정렬·필터는 `/matches`에서.
 
 ## Collection
 
@@ -66,10 +66,9 @@ Base: `/api`. JSON. 인증 필요 엔드포인트는 `Authorization: Bearer <JWT
 
 | Method | Path | 설명 |
 |---|---|---|
-| POST | /matches/refresh | 현재 프로필로 점수 재계산 + 상위 N 근거 생성 |
-| GET | /matches | 추천 목록 (`page`, `minScore`) — 순위·점수·요약 |
-| GET | /matches/{jobPostId} | 상세: breakdown, matched/missing, required_check, 근거, 원문 링크 |
-| POST | /matches/{jobPostId}/explain | 근거 lazy 생성 (동의 필요, 없으면 403 `AI_CONSENT_REQUIRED`) |
+| GET | /matches | 추천 목록 (`page`, `size`≤100, `minScore`) — 진행 중 공고 전체를 요청 시 규칙으로 채점(저장 안 함), 점수 내림차순 |
+| GET | /matches/{jobPostId} | 상세: breakdown(항목별 points/max, 정보 없으면 points=null), matched/missing, requiredCheck+notes, 인용 검증된 requirements, `explanationStatus`(READY/NONE/CONSENT_REQUIRED/NOT_CONFIGURED), explanation |
+| POST | /matches/{jobPostId}/explain | 근거 생성 (요청 시에만). 403 `AI_CONSENT_REQUIRED`, 503 `LLM_NOT_CONFIGURED`, 429 `AI_DAILY_LIMIT`, 502 `LLM_FAILED`. 입력이 같으면 저장된 근거 재사용 |
 
 ## Tracking
 
@@ -95,4 +94,4 @@ Base: `/api`. JSON. 인증 필요 엔드포인트는 `Authorization: Bearer <JWT
 
 | Method | Path | 설명 |
 |---|---|---|
-| GET / PUT | /settings | `{aiConsent}` (테마는 클라이언트 `localStorage`) |
+| GET / PUT | /settings | `{aiConsent}` → `{aiConsent, aiConfigured}`. 동의 철회 시 저장된 AI 근거 전부 삭제 (테마는 클라이언트 `localStorage`) |

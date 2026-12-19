@@ -34,7 +34,7 @@ public final class JobKeys {
         return s.toLowerCase(Locale.ROOT).replaceAll("[\\s\\p{Punct}·]+", "");
     }
 
-    private static String sha1(String s) {
+    public static String sha1(String s) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(s.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {

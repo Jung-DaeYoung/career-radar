@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, errorOf } from '../../api/client'
 import { Chips, Deadline, SourceBadge, fmtDateTime } from '../../components/jobs'
+import { MatchPanel } from '../../components/match'
 import { Alert, Button } from '../../components/ui'
 import ManualJobForm from './ManualJobForm'
 
@@ -41,6 +42,8 @@ export default function JobDetail() {
 
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_300px] lg:items-start">
+      <div className="flex min-w-0 flex-col gap-6">
+      <MatchPanel jobId={job.id} />
       <article className="min-w-0 rounded-panel border border-line bg-surface p-6">
         <p className="text-ink-muted">{job.companyName}</p>
         <h1 className="mt-1 text-2xl font-semibold">{job.title}</h1>
@@ -59,6 +62,7 @@ export default function JobDetail() {
           )}
         </div>
       </article>
+      </div>
 
       <aside className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-6 lg:sticky lg:top-6">
         <div className="flex items-center justify-between"><Deadline date={job.deadlineAt} /><SourceBadge code={job.sourceCode} name={job.sourceName} /></div>

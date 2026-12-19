@@ -144,10 +144,11 @@ public class JobService {
     private static JobContent toContent(ManualRequest r) {
         return new JobContent(null, r.url().strip(), r.companyName().strip(), r.title().strip(), null,
                 emptyToNull(r.employmentType()), emptyToNull(r.careerRequirement()), null, null,
-                emptyToNull(r.region()), null, null, null, r.deadlineAt(), true, List.of());
+                emptyToNull(r.region()), null, emptyToNull(r.body()), null, r.deadlineAt(), true, List.of());
     }
 
-    private JobPost visible(Long userId, Long id) {
+    /** The posting if this user may see it, else 404. */
+    public JobPost visible(Long userId, Long id) {
         JobPost p = posts.findById(id).orElse(null);
         boolean hiddenMock = p != null && !mockVisible && JobSource.MOCK.equals(p.getSource().getCode());
         if (p == null || hiddenMock || (p.getOwnerUserId() != null && !p.getOwnerUserId().equals(userId))) {
