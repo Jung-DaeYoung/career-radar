@@ -48,9 +48,10 @@ com.careerradar
 
 ```java
 public interface JobSourceAdapter {
-    String sourceCode();                       // "SARAMIN", "WORK24", "ROCKETPUNCH", "MOCK"
-    boolean isConfigured();                    // API 키 존재 여부
-    List<CollectedJob> fetch(FetchRequest req); // 공통 DTO 반환, 실패 시 예외
+    String code();                              // "SARAMIN", "MOCK", ...
+    boolean isConfigured();                     // API 키 존재 여부
+    int dailyCallLimit();                       // 0 = 제한 없음
+    FetchResult fetch(Instant since, int maxCalls); // 예외 대신 결과에 error/retryable/부분 결과
 }
 
 public interface LlmClient {
@@ -59,15 +60,15 @@ public interface LlmClient {
 ```
 
 - `CollectService`는 등록된 모든 Adapter를 **각각 try/catch**로 실행하고 결과를 `crawl_runs`에 기록 → 한 사이트 실패가 다른 사이트에 영향 없음.
-- 재시도: Adapter 호출을 최대 3회, 지수 백오프(1s/2s/4s). 별도 라이브러리 없이 루프.
+- 재시도: 결과가 0건이고 재시도 가능한 오류일 때만 최대 3회(1s/2s 백오프). 별도 라이브러리 없이 루프.
 - 호출 제한: Adapter별 최소 호출 간격을 설정값으로 두고 `Thread.sleep` (단일 인스턴스이므로 충분).
-- `MockJobAdapter`는 `dev` 프로파일에서만 Bean 등록, `source_code=MOCK`으로 저장되어 화면에 "테스트 데이터" 배지 표시.
+- `MockJobAdapter`는 `collect.mock.enabled=true`(`.env`의 `COLLECT_MOCK_ENABLED`)일 때만 Bean 등록, `source=MOCK`으로 저장되어 화면에 "테스트 데이터" 배지. 꺼지면 검색·상세에서 숨김.
 - API 키가 없는 Adapter는 `NOT_CONFIGURED` 상태로 표시하고 실행하지 않는다 (성공처럼 보이지 않게).
 - `LlmClient` 구현은 `GeminiLlmClient` 하나. 장애 시 `MatchService`는 규칙 점수만 저장하고 `ai_explanation=null` → 검색/저장 기능은 계속 동작.
 
 ## HTTP 클라이언트
 
-- 외부 API 호출: Spring 6의 `RestClient` (JDK HttpClient 기반). 추가 의존성 없음.
+- 외부 API 호출: Spring의 `RestClient` (Boot 4는 RestClient 자동설정이 별도 모듈이라 Adapter가 `RestClient.builder()`를 직접 생성). 추가 의존성 없음.
 - 고용24는 XML 전용 응답 → 해당 Adapter 추가 시 `jackson-dataformat-xml` 1개 추가.
 - 일일 호출 한도(사람인 500회/일, 로켓펀치 공고 100건/일)는 `crawl_runs`의 당일 호출 수 합계로 확인 후 초과 시 중단.
 - 원티드·점핏·잡코리아: Adapter 없음. 사용자가 URL·제목·회사·마감일을 직접 저장(`POST /jobs/manual`), 서버는 그 URL을 요청하지 않는다.

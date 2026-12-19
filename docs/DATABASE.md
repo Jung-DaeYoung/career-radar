@@ -113,9 +113,7 @@ erDiagram
         varchar code UK "SARAMIN|WORK24|ROCKETPUNCH|LINK_ONLY|MOCK"
         varchar name
         varchar access_type "API|PUBLIC_DATA|LINK_ONLY|MOCK"
-        boolean enabled
-        varchar status "OK|ERROR|NOT_CONFIGURED"
-        datetime last_success_at
+        datetime last_success_at "다음 증분 수집 기준" 
     }
     job_posts {
         bigint id PK
@@ -136,7 +134,7 @@ erDiagram
         date deadline_at "null=상시"
         datetime collected_at
         datetime last_checked_at
-        varchar status "OPEN|CLOSED|UNKNOWN"
+        varchar status "OPEN|CLOSED"
         char content_hash "변경 감지"
         varchar dedup_key "회사+제목 정규화 해시"
         bigint duplicate_of_id FK "nullable, 동일 공고 다른 출처"
@@ -146,19 +144,20 @@ erDiagram
     job_post_skills {
         bigint job_post_id PK,FK
         varchar name_normalized PK
-        varchar kind PK "REQUIRED|PREFERRED"
+        varchar kind PK "KEYWORD|REQUIRED|PREFERRED"
     }
     crawl_runs {
         bigint id PK
         bigint source_id FK
-        varchar trigger "MANUAL|SCHEDULED"
+        varchar trigger_type "MANUAL|SCHEDULED"
         datetime started_at
         datetime finished_at
-        varchar result "SUCCESS|PARTIAL|FAILED"
+        varchar result "SUCCESS|PARTIAL|FAILED|SKIPPED"
         int fetched_count
         int created_count
         int updated_count
-        int attempt
+        int api_calls "일일 한도 계산"
+        int attempts
         varchar error_message
     }
     job_matches {
@@ -206,9 +205,9 @@ erDiagram
 | users | 계정, 이름, BCrypt 해시, AI 외부 전송 동의 여부 | 사용자 |
 | user_profiles | 기본 정보 + 희망 조건 (1:1, 첫 저장 시 생성). 이름은 users에 있음 | 사용자 |
 | educations / profile_skills / projects / experiences / certifications | 프로필 리스트 항목. 어학은 `certifications.type=LANGUAGE`로 통합. `profile_skills`는 `UNIQUE(user_id, name_normalized)` | 사용자 |
-| job_sources | 플랫폼 메타 + 연결 상태 | 공용 |
+| job_sources | 플랫폼 메타. 연결 상태(NOT_CONFIGURED/OK/ERROR)는 저장하지 않고 Adapter 설정과 최근 crawl_run으로 계산 | 공용 |
 | job_posts | 통합 공고 (`owner_user_id` 있으면 사용자 수동 저장 링크) | 공용 / 사용자 |
-| job_post_skills | 공고 필수/우대 기술 (정규화 이름) | 공용 |
+| job_post_skills | 공고 기술. `KEYWORD`=소스 제공 키워드(사람인 `keyword`), `REQUIRED/PREFERRED`=Phase 4 LLM 추출 | 공용 |
 | crawl_runs | 수집 실행 기록 (성공/실패/건수/재시도) | 공용 |
 | job_matches | 추천 결과 스냅샷 | 사용자 |
 | bookmarks | 관심 공고 | 사용자 |
@@ -228,7 +227,6 @@ erDiagram
 | job_posts | `INDEX(status, deadline_at)` | 마감 임박/활성 공고 |
 | job_posts | `INDEX(collected_at)` | 신규 수집 공고 |
 | job_posts | `INDEX(owner_user_id)`, FK `ON DELETE CASCADE` | 수동 저장 링크 접근 제어·삭제 |
-| job_posts | `FULLTEXT(title, company_name) WITH PARSER ngram` | 키워드 검색 (한국어) |
 | job_post_skills | `INDEX(name_normalized)` | 기술 스택 검색 |
 | job_matches | `INDEX(user_id, total_score DESC)` | TOP N (재계산 기준은 Phase 4에서 확정) |
 | applications | `UNIQUE(user_id, job_post_id)`, `INDEX(user_id, status)` | 지원 현황 |
@@ -243,8 +241,10 @@ erDiagram
 
 ## 공고 상태 갱신
 
-- 수집 시 응답에 없거나 `deadline_at < today` → `CLOSED`.
-- 마감일 정보가 없으면 `UNKNOWN` (상시 채용 포함), 화면에 "확인 필요".
+- 소스가 마감으로 표시(사람인 `active=0`)하거나 `deadline_at < today` → `CLOSED`. 수집 실행마다 만료 공고를 일괄 `CLOSED` 처리.
+- 증분 수집이므로 "응답에 없음"은 마감으로 보지 않는다.
+- 마감일이 없으면(상시·채용시·수시) `deadline_at = NULL`, 화면에 "상시·확인 필요".
+- 검색은 우선 `LIKE` (개인 규모). 느려지면 `title, company_name`에 ngram FULLTEXT 추가.
 
 ## 개인정보
 

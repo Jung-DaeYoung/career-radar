@@ -1,3 +1,10 @@
 spring:
   datasource:
     url: ${DB_TEST_URL}
+collect:
+  mock:
+    enabled: true
+  retry-base-delay-ms: 1
+  saramin:
+    access-key: ""   # never call the real API from tests
+    page-delay-ms: 0

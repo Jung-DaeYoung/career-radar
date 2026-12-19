@@ -12,3 +12,12 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
   expiry: 2h
+
+collect:
+  mock:
+    enabled: ${COLLECT_MOCK_ENABLED:false}
+  saramin:
+    access-key: ${SARAMIN_API_KEY:}
+    # comma/space separated, empty = all postings changed since the last run (bounded by max-pages)
+    keywords: ${SARAMIN_KEYWORDS:}
+    max-pages: 5

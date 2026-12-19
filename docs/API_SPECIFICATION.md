@@ -47,17 +47,17 @@ Base: `/api`. JSON. 인증 필요 엔드포인트는 `Authorization: Bearer <JWT
 |---|---|---|
 | GET | /jobs | 검색 (아래 파라미터) |
 | GET | /jobs/{id} | 상세 + 다른 출처 링크 + (있으면) 내 매칭 결과 |
-| POST | /jobs/manual | API 없는 사이트 공고 수동 저장 `{url, companyName, title, deadlineAt, memo}` — 서버는 URL을 가져오지 않음, 본인만 조회 |
+| POST | /jobs/manual | API 없는 사이트 공고 수동 저장 `{url, companyName, title, deadlineAt, region, employmentType, careerRequirement}` — 서버는 URL을 가져오지 않음, 본인만 조회 (메모는 Phase 5 지원 현황에서) |
 | PUT / DELETE | /jobs/manual/{id} | 본인 수동 저장 공고 수정/삭제 |
 
-`/jobs` 결과 = 공용 수집 공고 + 본인 수동 저장 공고. 검색 파라미터: `q`(회사/제목), `job`, `skills`(콤마), `region`, `career`(NEW/EXPERIENCED), `employmentType`, `deadlineBefore`, `minScore`, `source`, `status`(기본 OPEN), `sort`(`deadline|collected|score`), `page`, `size`.
+`/jobs` 결과 = 공용 수집 공고 + 본인 수동 저장 공고, 중복 공고는 대표 1건만. 검색 파라미터: `q`(회사/제목), `skills`(콤마, 키워드 일치), `region`, `career`(NEW/EXPERIENCED), `employmentType`, `deadlineBefore`(YYYY-MM-DD), `source`, `status`(OPEN 기본 / CLOSED / ALL), `sort`(`collected` 기본 / `deadline`), `page`, `size`(≤100). `minScore`, `sort=score`는 Phase 4.
 
 ## Collection
 
 | Method | Path | 설명 |
 |---|---|---|
-| GET | /sources | 소스별 상태, 설정 여부, 마지막 성공 시각 |
-| POST | /collect | 수동 수집 `{sources?: ["SARAMIN"]}` — 동기 실행, 소스별 결과 반환 |
+| GET | /sources | `[{code, name, accessType, status(NOT_CONFIGURED/NEVER_RUN/OK/ERROR), dailyCallLimit, lastSuccessAt, lastRun}]` |
+| POST | /collect | 수동 수집 `{sources?: ["SARAMIN"]}` — 동기 실행, 설정된 소스만, 소스별 crawl_run 반환. 일일 한도 초과 시 `SKIPPED` |
 | GET | /crawl-runs | 수집 기록 (`source`, `page`) |
 
 수집 관련 엔드포인트는 개인용 초기 버전에선 로그인 사용자 누구나, 다중 사용자 공개 시 `ROLE_ADMIN` 제한.
