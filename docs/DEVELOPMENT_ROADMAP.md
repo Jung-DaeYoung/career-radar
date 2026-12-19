@@ -6,7 +6,7 @@
 문서 일체. 코드 없음.
 
 ## Phase 1 — 기반 구축
-- `backend/`: Spring Initializr (Web, Security, Data JPA, Validation, MySQL, Flyway), Gradle Wrapper, Java 21
+- `backend/`: Spring Initializr (Web, Security, Data JPA, Validation, MySQL, Flyway), Gradle Wrapper, Java 21, **Spring Boot 4.2.1** (Initializr가 3.x를 더 이상 제공하지 않아 사용자 승인 후 변경)
 - `frontend/`: `npm create vite@latest` (React, JS) + Tailwind + React Router + Axios
 - `ApiResponse`, `GlobalExceptionHandler`, Flyway V1(users), JWT 회원가입/로그인/`/auth/me`/계정 삭제
 - 기본 레이아웃(사이드바, 다크 모드 토글), 로그인/회원가입 화면

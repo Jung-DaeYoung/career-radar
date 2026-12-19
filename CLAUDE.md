@@ -9,7 +9,7 @@ Full brief: `career-radar-claude-code-prompt.md`. Design docs: `docs/`. Current 
 
 ## Stack
 
-- `backend/` Java 21, Spring Boot 3, Spring Security + JWT, Data JPA, Flyway, MySQL 8, Gradle Wrapper
+- `backend/` Java 21, Spring Boot 4.2 (Jackson 3: `tools.jackson.*`), Spring Security + JWT (oauth2-resource-server, HS256), Data JPA, Flyway, MySQL 8, Gradle Wrapper
 - `frontend/` React 19, Vite, JavaScript, Tailwind, React Router, Axios
 - Dev DB: **local MySQL 8.0** (Docker not installed; `docker-compose.yml` is optional)
 

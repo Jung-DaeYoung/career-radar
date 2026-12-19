@@ -35,6 +35,7 @@ erDiagram
         bigint id PK
         varchar email UK
         varchar password_hash
+        varchar name
         varchar role
         boolean ai_consent
         datetime ai_consent_at
@@ -42,7 +43,6 @@ erDiagram
     }
     user_profiles {
         bigint user_id PK,FK
-        varchar name
         varchar phone "nullable"
         varchar region
         json desired_jobs
@@ -203,7 +203,7 @@ erDiagram
 
 | 테이블 | 역할 | 소유 |
 |---|---|---|
-| users | 계정, BCrypt 해시, AI 외부 전송 동의 여부 | 사용자 |
+| users | 계정, 이름, BCrypt 해시, AI 외부 전송 동의 여부 | 사용자 |
 | user_profiles | 기본 정보 + 희망 조건 (1:1). `version`은 변경 시 +1 | 사용자 |
 | educations / profile_skills / projects / experiences / certifications | 프로필 리스트 항목. 어학은 `certifications.type=LANGUAGE`로 통합 | 사용자 |
 | job_sources | 플랫폼 메타 + 연결 상태 | 공용 |

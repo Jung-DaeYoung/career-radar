@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-    U[Browser<br/>React 19 + Vite + Tailwind] -->|REST / JWT| B[Spring Boot 3 API<br/>Java 21]
+    U[Browser<br/>React 19 + Vite + Tailwind] -->|REST / JWT| B[Spring Boot 4.2 API<br/>Java 21]
     B --> DB[(MySQL 8)]
     B -->|JobSourceAdapter| S1[사람인 Open API<br/>1순위]
     B -->|JobSourceAdapter| S2[고용24 / 로켓펀치 Open API<br/>승인 시 추가]
@@ -76,6 +76,7 @@ public interface LlmClient {
 ## 인증
 
 - Spring Security + JWT (Access Token 1개, 만료 2시간). Refresh Token은 개인용 초기 버전에선 생략, 만료 시 재로그인.
+- JWT 발급/검증은 별도 라이브러리 없이 `spring-boot-starter-oauth2-resource-server`의 Nimbus 인코더/디코더(HS256). 토큰 `sub` = userId, 컨트롤러는 `@AuthenticationPrincipal Jwt`로 받는다.
 - 비밀번호 BCrypt. JWT 서명키·DB 비밀번호·API 키는 전부 환경변수 (`.env`, git 제외).
 - 프론트는 토큰을 `localStorage`에 저장, Axios 인터셉터로 헤더 부착, 401 시 로그인 화면.
 
@@ -93,11 +94,11 @@ public interface LlmClient {
 
 ## 로컬 실행 (Windows, Docker 없이)
 
-1. 로컬 MySQL 8.0에 `career_radar` DB/사용자 생성
+1. 로컬 MySQL 8.0에 `career_radar`, `career_radar_test` DB와 `radar` 사용자 생성. 루트의 `.env`(git 제외)를 백엔드가 `spring.config.import`로 읽는다
 2. `backend\gradlew.bat bootRun` (환경변수는 `.env` → IDE/PowerShell에서 설정)
 3. `cd frontend; npm install; npm run dev` (Vite proxy `/api` → `localhost:8080`)
 
-`docker-compose.yml`은 동일 구성을 제공하지만 실행은 선택 사항.
+`docker-compose.yml`은 MySQL만 띄운다(로컬 설치 대체용, 선택 사항).
 
 ## 의도적으로 제외한 것
 

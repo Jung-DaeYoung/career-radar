@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* tokens: docs/UI_DESIGN.md */
+@theme {
+  --font-sans: "SUIT Variable", system-ui, sans-serif;
+  --color-surface: #ffffff;
+  --color-canvas: #f3f5f8;
+  --color-ink: #191919;
+  --color-ink-muted: #5f6670;
+  --color-line: #e2e6eb;
+  --color-signal: #2370cd;
+  --color-signal-strong: #0f4a96;
+  --color-critical: #dc3c3d;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+}
+
+[data-theme=dark] {
+  --color-surface: #191919;
+  --color-canvas: #101214;
+  --color-ink: #efefef;
+  --color-ink-muted: #9c9c9c;
+  --color-line: #2c2f33;
+  --color-signal: #338ced;
+  --color-signal-strong: #6aabf1;
+  --color-critical: #eb6263;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
