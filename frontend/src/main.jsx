@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './auth/AuthContext'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
+import Profile from './pages/Profile'
 import Settings from './pages/Settings'
 import Signup from './pages/Signup'
 
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/signup" element={<GuestOnly><Signup /></GuestOnly>} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<Dashboard />} />
+            <Route path="profile" element={<Profile />} />
             <Route path="settings" element={<Settings />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

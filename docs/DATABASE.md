@@ -48,11 +48,11 @@ erDiagram
         json desired_jobs
         json desired_industries
         json desired_regions
-        int desired_salary_min
+        int desired_salary_min "만원"
         json employment_types
         json company_sizes
+        json preferred_company_types
         varchar career_level "NEW|EXPERIENCED|ANY"
-        int version "매칭 재계산 판단용"
         datetime updated_at
     }
     educations {
@@ -60,9 +60,9 @@ erDiagram
         bigint user_id FK
         varchar school
         varchar major
-        int grade
+        int grade "1-6"
         date graduation_date
-        varchar status "ENROLLED|GRADUATED|EXPECTED"
+        varchar status "ENROLLED|LEAVE|EXPECTED|GRADUATED"
         decimal gpa
         decimal gpa_scale
     }
@@ -71,8 +71,8 @@ erDiagram
         bigint user_id FK
         varchar name_normalized
         varchar display_name
-        varchar category "LANGUAGE|FRAMEWORK|DB|CLOUD|TOOL"
-        tinyint proficiency "1-5"
+        varchar category "LANGUAGE|FRAMEWORK|DATABASE|CLOUD|TOOL|ETC"
+        int proficiency "1-5"
         varchar experience_note
     }
     projects {
@@ -93,7 +93,7 @@ erDiagram
     experiences {
         bigint id PK
         bigint user_id FK
-        varchar type "INTERN|ACTIVITY|CONTEST|PART_TIME|ETC"
+        varchar type "WORK|INTERN|ACTIVITY|CONTEST|PART_TIME|ETC"
         varchar title
         varchar organization
         date start_date
@@ -165,7 +165,7 @@ erDiagram
         bigint id PK
         bigint user_id FK
         bigint job_post_id FK
-        int profile_version
+        datetime profile_updated_at "재계산 판단용, Phase 4 확정"
         decimal total_score
         json score_breakdown
         json matched_skills
@@ -204,8 +204,8 @@ erDiagram
 | 테이블 | 역할 | 소유 |
 |---|---|---|
 | users | 계정, 이름, BCrypt 해시, AI 외부 전송 동의 여부 | 사용자 |
-| user_profiles | 기본 정보 + 희망 조건 (1:1). `version`은 변경 시 +1 | 사용자 |
-| educations / profile_skills / projects / experiences / certifications | 프로필 리스트 항목. 어학은 `certifications.type=LANGUAGE`로 통합 | 사용자 |
+| user_profiles | 기본 정보 + 희망 조건 (1:1, 첫 저장 시 생성). 이름은 users에 있음 | 사용자 |
+| educations / profile_skills / projects / experiences / certifications | 프로필 리스트 항목. 어학은 `certifications.type=LANGUAGE`로 통합. `profile_skills`는 `UNIQUE(user_id, name_normalized)` | 사용자 |
 | job_sources | 플랫폼 메타 + 연결 상태 | 공용 |
 | job_posts | 통합 공고 (`owner_user_id` 있으면 사용자 수동 저장 링크) | 공용 / 사용자 |
 | job_post_skills | 공고 필수/우대 기술 (정규화 이름) | 공용 |
@@ -230,7 +230,7 @@ erDiagram
 | job_posts | `INDEX(owner_user_id)`, FK `ON DELETE CASCADE` | 수동 저장 링크 접근 제어·삭제 |
 | job_posts | `FULLTEXT(title, company_name) WITH PARSER ngram` | 키워드 검색 (한국어) |
 | job_post_skills | `INDEX(name_normalized)` | 기술 스택 검색 |
-| job_matches | `UNIQUE(user_id, job_post_id, profile_version)`, `INDEX(user_id, total_score DESC)` | 재계산 중복 방지, TOP N |
+| job_matches | `INDEX(user_id, total_score DESC)` | TOP N (재계산 기준은 Phase 4에서 확정) |
 | applications | `UNIQUE(user_id, job_post_id)`, `INDEX(user_id, status)` | 지원 현황 |
 | crawl_runs | `INDEX(source_id, started_at DESC)` | 마지막 수집 시간 |
 | 사용자 소유 FK | `ON DELETE CASCADE` | 계정 삭제 |

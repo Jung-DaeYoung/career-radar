@@ -35,11 +35,11 @@ Base: `/api`. JSON. 인증 필요 엔드포인트는 `Authorization: Bearer <JWT
 
 | Method | Path | 설명 |
 |---|---|---|
-| GET / PUT | /profile | 기본 정보 + 희망 조건 |
-| GET | /profile/completeness | `{percent, missing: ["projects", ...]}` |
+| GET / PUT | /profile | `{name, email, profile:{...}}` — PUT은 이름 포함 전체 교체 |
+| GET | /profile/completeness | `{percent, missing: [{key, label}]}` — 7개 섹션 균등 (기술은 3개 이상) |
 | GET / POST | /profile/educations | 목록 / 추가 |
 | PUT / DELETE | /profile/educations/{id} | 수정 / 삭제 |
-| 〃 | /profile/skills, /profile/projects, /profile/experiences, /profile/certifications | 동일 패턴 |
+| 〃 | /profile/skills, /profile/projects, /profile/experiences, /profile/certifications | 동일 패턴. PUT은 전체 교체. 다른 사용자 항목 id는 404. 기술명 중복(대소문자·공백 무시)은 409 |
 
 ## Jobs
 

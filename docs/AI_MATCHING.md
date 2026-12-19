@@ -99,7 +99,7 @@ LLM에 보내는 것 (최소화):
 
 1. 요구조건 추출은 **공고당 1회** 공유 캐시 (사용자 수와 무관).
 2. 점수 계산은 LLM 없음. 근거 생성은 **상위 N개만**, 사용자가 상세를 열 때 lazy 생성도 옵션.
-3. `profile_version`이 같으면 기존 `job_matches` 재사용.
+3. 프로필이 마지막 계산 이후 바뀌지 않았으면 기존 `job_matches` 재사용 (판단 방식은 Phase 4에서 확정).
 4. 기본 모델은 저가형 Flash 계열, `responseMimeType=application/json`으로 재시도 감소.
 5. 본문은 HTML 제거 후 길이 제한(예: 6,000자).
 6. 일일 LLM 호출 상한 설정값 (`ai.daily-limit`), 초과 시 규칙 점수만 제공.

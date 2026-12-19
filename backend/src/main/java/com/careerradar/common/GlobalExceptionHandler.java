@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -28,6 +29,24 @@ public class GlobalExceptionHandler {
         Map<String, String> fields = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors().forEach(f -> fields.putIfAbsent(f.getField(), f.getDefaultMessage()));
         return ResponseEntity.badRequest().body(ApiResponse.fail("VALIDATION_ERROR", "입력값을 확인해 주세요.", fields));
+    }
+
+    @ExceptionHandler({DataIntegrityViolationException.class, org.hibernate.exception.ConstraintViolationException.class})
+    ResponseEntity<ApiResponse<Void>> handleConflict(Exception e) {
+        if (isUniqueKeyViolation(e)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.fail("DUPLICATE", "이미 등록된 항목입니다.", null));
+        }
+        return handle(e); // FK / NOT NULL / PK races are server-side problems: log + 500
+    }
+
+    /** MySQL 1062 on a named unique key (uk_*), not on PRIMARY. */
+    private static boolean isUniqueKeyViolation(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof java.sql.SQLException sql && sql.getErrorCode() == 1062) {
+                return sql.getMessage() != null && sql.getMessage().contains("uk_");
+            }
+        }
+        return false;
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

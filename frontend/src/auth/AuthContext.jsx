@@ -27,12 +27,14 @@ export function AuthProvider({ children }) {
     setUser(await api.get('/auth/me'))
   }, [])
 
+  const refreshUser = useCallback(() => api.get('/auth/me').then(setUser), [])
+
   const logout = useCallback(() => {
     tokenStore.clear()
     setUser(null)
   }, [])
 
-  return <AuthContext value={{ user, loading, login, logout }}>{children}</AuthContext>
+  return <AuthContext value={{ user, loading, login, logout, refreshUser }}>{children}</AuthContext>
 }
 
 export const useAuth = () => useContext(AuthContext)
