@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api, errorOf } from '../../api/client'
 import { Chips, Deadline, SourceBadge, fmtDateTime } from '../../components/jobs'
 import { MatchPanel } from '../../components/match'
+import { TrackPanel } from '../../components/tracking'
 import { Alert, Button } from '../../components/ui'
 import ManualJobForm from './ManualJobForm'
 
@@ -71,6 +72,7 @@ export default function JobDetail() {
           className="flex h-10 items-center justify-center rounded-control bg-signal font-semibold text-white hover:bg-signal-strong">
           원문 보기<span className="sr-only"> (새 창)</span>
         </a>
+        <TrackPanel key={job.id} jobId={job.id} />
         <p className="text-sm text-ink-muted">출처: {job.sourceName}</p>
         {job.otherSources.length > 0 && (
           <div>
@@ -84,7 +86,10 @@ export default function JobDetail() {
           <div className="flex gap-3 border-t border-line pt-4 text-sm">
             <button className="text-signal" onClick={() => setEditing(true)}>수정</button>
             {confirmDelete ? (
-              <><button className="font-semibold text-critical" onClick={remove}>삭제 확인</button><button className="text-ink-muted" onClick={() => setConfirmDelete(false)}>취소</button></>
+              <div className="flex flex-col gap-2">
+                <p className="text-ink-muted">이 공고의 지원 기록(메모·이력)도 함께 삭제됩니다.</p>
+                <div className="flex gap-3"><button className="font-semibold text-critical" onClick={remove}>삭제 확인</button><button className="text-ink-muted" onClick={() => setConfirmDelete(false)}>취소</button></div>
+              </div>
             ) : <button className="text-ink-muted hover:text-critical" onClick={() => setConfirmDelete(true)}>삭제</button>}
           </div>
         )}

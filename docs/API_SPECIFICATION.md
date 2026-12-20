@@ -74,21 +74,23 @@ Base: `/api`. JSON. 인증 필요 엔드포인트는 `Authorization: Bearer <JWT
 
 | Method | Path | 설명 |
 |---|---|---|
-| GET | /bookmarks | 관심 공고 |
-| PUT / DELETE | /bookmarks/{jobPostId} | 추가 / 해제 (멱등) |
-| GET | /applications | `status` 필터 |
-| POST | /applications | `{jobPostId, status, appliedAt, interviewAt, memo, nextAction}` |
-| PATCH | /applications/{id} | 수정. status 변경 시 history 자동 기록 |
-| DELETE | /applications/{id} | 삭제 |
-| GET | /applications/{id}/history | 상태 변경 이력 |
+| GET | /applications | 목록 (`status` 필터), 공고 요약 포함, 최근 수정순 |
+| GET | /applications/by-job/{jobPostId} | 이 공고의 내 기록, 없으면 `data: null` (공고 상세 화면용) |
+| POST | /applications | `{jobPostId, status?, appliedAt, interviewAt, memo, nextAction}`. status 없으면 `INTERESTED`(= 관심 등록). 볼 수 없는 공고 404, 이미 있으면(같은 공고의 다른 출처 포함) 409 `ALREADY_TRACKED` |
+| PATCH | /applications/{id} | 폼 전체를 보냄: 모든 필드를 교체하고, status만 없으면 현재 값 유지. status가 바뀌면 history 자동 기록 |
+| DELETE | /applications/{id} | 삭제 (= 관심 해제), history도 함께 삭제 |
+| GET | /applications/{id}/history | 상태 변경 이력 (생성 시 `fromStatus: null` 1행 포함) |
 
 `status`: `INTERESTED, PREPARING, APPLIED, DOCUMENT_PASSED, INTERVIEWING, ACCEPTED, REJECTED`
+관심 공고는 별도 bookmarks API 없이 `status=INTERESTED`로 표현한다. 남의 기록은 모두 404.
 
 ## Dashboard
 
 | Method | Path | 설명 |
 |---|---|---|
-| GET | /dashboard | 한 번에 반환: `topMatches[10]`, `newJobs`, `avgScore`, `closingSoon`, `interestCompanies`, `bookmarkCount`, `applicationStats`, `profileCompleteness`, `recentAnalyses` |
+| GET | /dashboard | 한 번에 반환: `topMatches[10]`, `avgScore`(공고 없으면 null), `matchCount`, `newJobs`(최근 7일 수집, 중복 묶음당 1건), `closingSoon`(7일 이내 마감 진행 중 공고 10건), `applicationStats`(7개 상태 모두, 0 포함), `interestCompanies`(지원 기록 회사 상위 5) |
+
+프로필 완성도는 `GET /profile/completeness`를 따로 호출한다. 최근 AI 분석 목록은 추천 화면에서 볼 수 있어 뺐다.
 
 ## Settings
 

@@ -21,14 +21,12 @@ erDiagram
     users ||--o{ experiences : has
     users ||--o{ certifications : has
     users ||--o{ job_matches : receives
-    users ||--o{ bookmarks : saves
     users ||--o{ applications : tracks
     applications ||--o{ application_status_history : logs
     job_sources ||--o{ job_posts : provides
     job_sources ||--o{ crawl_runs : records
     job_posts ||--o{ job_post_skills : requires
     job_posts ||--o{ job_matches : scored_in
-    job_posts ||--o{ bookmarks : bookmarked
     job_posts ||--o{ applications : applied
 
     users {
@@ -177,11 +175,6 @@ erDiagram
         int output_tokens
         int latency_ms
     }
-    bookmarks {
-        bigint user_id PK,FK
-        bigint job_post_id PK,FK
-        datetime created_at
-    }
     applications {
         bigint id PK
         bigint user_id FK
@@ -190,7 +183,8 @@ erDiagram
         date applied_at
         datetime interview_at
         text memo
-        text next_action
+        varchar next_action
+        datetime created_at
         datetime updated_at
     }
     application_status_history {
@@ -215,11 +209,10 @@ erDiagram
 | crawl_runs | 수집 실행 기록 (성공/실패/건수/재시도) | 공용 |
 | job_matches | AI 추천 근거 캐시 (점수는 저장하지 않고 요청마다 규칙으로 계산) | 사용자 |
 | llm_calls | LLM 호출 기록 (일일 상한·비용 추적, 본문 미저장) | 공용 |
-| bookmarks | 관심 공고 | 사용자 |
-| applications | 지원 현황 (공고당 1건) | 사용자 |
-| application_status_history | 상태 변경 이력 | 사용자 |
+| applications | 관심 공고 + 지원 현황 (공고당 1건). `status=INTERESTED`가 관심 공고(별도 bookmarks 테이블 없음, V5) | 사용자 |
+| application_status_history | 상태 변경 이력. 생성 시에도 1행(`from_status=NULL`) | 사용자 |
 
-> `interest companies`(관심 기업)는 초기엔 관심 공고의 회사명 집계로 대체한다. 기업 단위 관리가 필요해지면 `companies` 테이블 추가.
+> `interest companies`(관심 기업)는 초기엔 applications의 회사명 집계로 대체한다. 기업 단위 관리가 필요해지면 `companies` 테이블 추가.
 > 이력서 파일(Phase 6)은 `resume_files` 테이블 + 로컬 디스크 저장으로 추가 예정.
 
 ## 제약 및 인덱스

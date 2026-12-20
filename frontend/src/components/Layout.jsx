@@ -6,6 +6,7 @@ const NAV = [
   { to: '/', label: '대시보드', end: true },
   { to: '/matches', label: '추천 공고' },
   { to: '/jobs', label: '공고 검색' },
+  { to: '/applications', label: '지원 현황' },
   { to: '/profile', label: '취업 프로필' },
   { to: '/sources', label: '수집 상태' },
   { to: '/settings', label: '설정' },

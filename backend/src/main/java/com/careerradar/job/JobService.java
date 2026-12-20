@@ -60,6 +60,7 @@ public class JobService {
         if (!blank(s.region())) params.put("region", like(s.region()));
         if (!blank(s.employmentType())) params.put("et", like(s.employmentType()));
         if (s.deadlineBefore() != null) params.put("deadline", s.deadlineBefore());
+        if (s.deadlineAfter() != null) params.put("deadlineFrom", s.deadlineAfter());
         if (!blank(s.source())) params.put("source", s.source().toUpperCase(Locale.ROOT));
 
         String where = " from JobPost p join p.source src where " + filters("p", "src", params, s)
@@ -101,8 +102,18 @@ public class JobService {
         }
         if (params.containsKey("et")) w.append(" and lower(").append(p).append(".employmentType) like :et escape '\\'");
         if (params.containsKey("deadline")) w.append(" and ").append(p).append(".deadlineAt <= :deadline");
+        if (params.containsKey("deadlineFrom")) w.append(" and ").append(p).append(".deadlineAt >= :deadlineFrom");
         if (params.containsKey("source")) w.append(" and ").append(src).append(".code = :source");
         return w.toString();
+    }
+
+    /** Collected (not user-saved) postings since the given time, one per duplicate group. */
+    @Transactional(readOnly = true)
+    public long countCollectedSince(LocalDateTime since) {
+        return em.createQuery("select count(distinct coalesce(p.duplicateOfId, p.id)) from JobPost p join p.source src"
+                        + " where p.ownerUserId is null and p.collectedAt >= :since"
+                        + (mockVisible ? "" : " and src.code <> '" + JobSource.MOCK + "'"), Long.class)
+                .setParameter("since", since).getSingleResult();
     }
 
     @Transactional(readOnly = true)

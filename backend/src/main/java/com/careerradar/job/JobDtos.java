@@ -13,7 +13,8 @@ public final class JobDtos {
     private JobDtos() {}
 
     public record SearchParams(String q, String skills, String region, String career, String employmentType,
-                               @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate deadlineBefore, String source, String status, String sort) {}
+                               @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate deadlineBefore, String source, String status, String sort,
+                               @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate deadlineAfter) {}
 
     public record Summary(Long id, String title, String companyName, String region, String careerRequirement,
                           String employmentType, LocalDate deadlineAt, JobPost.Status status, String sourceCode,

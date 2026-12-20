@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import './index.css'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import Layout from './components/Layout'
+import Applications from './pages/Applications'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import JobDetail from './pages/jobs/JobDetail'
@@ -38,7 +39,8 @@ createRoot(document.getElementById('root')).render(
             <Route path="matches" element={<Matches />} />
             <Route path="jobs" element={<Jobs />} />
             <Route path="jobs/:id" element={<JobDetail />} />
-            <Route path="profile" element={<Profile />} />
+            <Route path="applications" element={<Applications />} />
+            <Route path="profile"element={<Profile />} />
             <Route path="sources" element={<Sources />} />
             <Route path="settings" element={<Settings />} />
           </Route>
