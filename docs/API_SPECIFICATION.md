@@ -50,7 +50,7 @@ Base: `/api`. JSON. 인증 필요 엔드포인트는 `Authorization: Bearer <JWT
 | POST | /jobs/manual | API 없는 사이트 공고 수동 저장 `{url, companyName, title, deadlineAt, region, employmentType, careerRequirement}` — 서버는 URL을 가져오지 않음, 본인만 조회 (메모는 Phase 5 지원 현황에서) |
 | PUT / DELETE | /jobs/manual/{id} | 본인 수동 저장 공고 수정/삭제 |
 
-`/jobs` 결과 = 공용 수집 공고 + 본인 수동 저장 공고, 중복 공고는 대표 1건만. 검색 파라미터: `q`(회사/제목), `skills`(콤마, 키워드 일치), `region`, `career`(NEW/EXPERIENCED), `employmentType`, `deadlineBefore`(YYYY-MM-DD), `source`, `status`(OPEN 기본 / CLOSED / ALL), `sort`(`collected` 기본 / `deadline`), `page`, `size`(≤100). 점수 기준 정렬·필터는 `/matches`에서.
+`/jobs` 결과 = 공용 수집 공고 + 본인 수동 저장 공고, 중복 공고는 대표 1건만. 검색 파라미터: `q`(회사/제목), `skills`(콤마, 키워드 일치), `region`, `career`(NEW/EXPERIENCED), `employmentType`, `deadlineBefore`·`deadlineAfter`(YYYY-MM-DD, 양 끝 포함), `source`, `status`(OPEN 기본 / CLOSED / ALL), `sort`(`collected` 기본 / `deadline`), `page`, `size`(≤100). 점수 기준 정렬·필터는 `/matches`에서.
 
 ## Collection
 

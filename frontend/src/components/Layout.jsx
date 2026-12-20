@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 
 const NAV = [
-  { to: '/', label: '대시보드', end: true },
-  { to: '/matches', label: '추천 공고' },
-  { to: '/jobs', label: '공고 검색' },
-  { to: '/applications', label: '지원 현황' },
-  { to: '/profile', label: '취업 프로필' },
+  { to: '/', label: '대시보드', short: '홈', end: true },
+  { to: '/matches', label: '추천 공고', short: '추천' },
+  { to: '/jobs', label: '공고 검색', short: '검색' },
+  { to: '/applications', label: '지원 현황', short: '지원' },
+  { to: '/profile', label: '취업 프로필', short: '프로필' },
   { to: '/sources', label: '수집 상태' },
   { to: '/settings', label: '설정' },
 ]
@@ -29,6 +29,8 @@ const linkClass = ({ isActive }) =>
 export default function Layout() {
   const { user, logout } = useAuth()
   const [theme, toggleTheme] = useTheme()
+  const { pathname } = useLocation()
+  const more = NAV.some((n) => !n.short && pathname.startsWith(n.to))
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
@@ -55,13 +57,23 @@ export default function Layout() {
         </main>
       </div>
 
+      {/* mobile: 5 tabs + 더보기 for the rest */}
       <nav aria-label="주요 메뉴" className="fixed inset-x-0 bottom-0 flex border-t border-line bg-surface md:hidden">
-        {NAV.map((n) => (
+        {NAV.filter((n) => n.short).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end}
             className={({ isActive }) => `flex-1 py-3 text-center text-sm ${isActive ? 'font-semibold text-signal' : 'text-ink-muted'}`}>
-            {n.label}
+            {n.short}
           </NavLink>
         ))}
+        {/* keyed by path: remounts (closed) after each navigation */}
+        <details key={pathname} className="relative flex-1">
+          <summary className={`cursor-pointer list-none py-3 [&::-webkit-details-marker]:hidden text-center text-sm ${more ? 'font-semibold text-signal' : 'text-ink-muted'}`}>더보기</summary>
+          <ul className="absolute bottom-full right-2 mb-2 w-36 rounded-panel border border-line bg-surface py-1">
+            {NAV.filter((n) => !n.short).map((n) => (
+              <li key={n.to}><NavLink to={n.to} className={({ isActive }) => `block px-4 py-2.5 text-sm ${isActive ? 'font-semibold text-signal' : ''}`}>{n.label}</NavLink></li>
+            ))}
+          </ul>
+        </details>
       </nav>
     </div>
   )

@@ -21,7 +21,7 @@ cd backend;  .\gradlew.bat test
 cd frontend; npm install; npm run dev  # :5173, proxies /api -> :8080
 ```
 
-Env vars (never commit; see `.env.example`): `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `SARAMIN_API_KEY`, `WORK24_API_KEY`, `ROCKETPUNCH_API_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_DAILY_LIMIT`, `COLLECT_MOCK_ENABLED`, `SARAMIN_KEYWORDS`. Note: an OS-level env var (e.g. `GEMINI_API_KEY` set in Windows) also reaches the app, even if `.env` lacks it.
+Env vars (never commit; see `.env.example`): `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `SARAMIN_API_KEY`, `WORK24_API_KEY`, `ROCKETPUNCH_API_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_DAILY_LIMIT`, `COLLECT_MOCK_ENABLED`, `COLLECT_CRON`, `SARAMIN_KEYWORDS`. Note: an OS-level env var (e.g. `GEMINI_API_KEY` set in Windows) also reaches the app, even if `.env` lacks it.
 
 ## Architecture rules
 

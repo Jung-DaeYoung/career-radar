@@ -25,6 +25,8 @@ ai:
     model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
 
 collect:
+  # automatic collection, KST. Saramin: 3 runs x max-pages 5 = 15 calls of the 500/day quota. "-" disables
+  cron: ${COLLECT_CRON:0 0 7,13,19 * * *}
   mock:
     enabled: ${COLLECT_MOCK_ENABLED:false}
   saramin:

@@ -91,7 +91,7 @@ public interface LlmClient {
 ## 스케줄링
 
 - Phase 3은 수동 수집(`POST /api/collect`)만.
-- 안정화 후 `@Scheduled(cron = "${collect.cron}")` 하나 추가. Quartz 등은 도입하지 않는다.
+- `CollectScheduler`: `@Scheduled(cron = "${collect.cron}", zone = "Asia/Seoul")` 하나 (기본 매일 7·13·19시, `COLLECT_CRON=-`이면 끔). 실행마다 `trigger_type=SCHEDULED` 기록 + 마감 지난 공고 CLOSED 처리. Quartz 등은 도입하지 않는다.
 
 ## 로컬 실행 (Windows, Docker 없이)
 

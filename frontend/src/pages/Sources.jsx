@@ -11,6 +11,7 @@ const STATUS = {
 }
 const ACCESS = { API: '공식 API', PUBLIC_DATA: '공공 데이터', LINK_ONLY: '사용자 직접 저장', MOCK: '테스트 데이터' }
 const RESULT = { SUCCESS: '성공', PARTIAL: '일부 성공', FAILED: '실패', SKIPPED: '건너뜀' }
+const TRIGGER = { SCHEDULED: '자동', MANUAL: '수동' }
 const KEY_ENV = { SARAMIN: 'SARAMIN_API_KEY' }
 
 export default function Sources() {
@@ -45,7 +46,10 @@ export default function Sources() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">수집 상태</h1>
+        <div>
+          <h1 className="text-2xl font-semibold">수집 상태</h1>
+          <p className="mt-1 text-ink-muted">서버가 켜져 있으면 설정된 출처를 자동으로 수집합니다. 기본은 매일 7·13·19시이며 <code>COLLECT_CRON</code>으로 바꿀 수 있습니다.</p>
+        </div>
         <Button onClick={() => collect(null)} disabled={busy !== null || runnable.length === 0}>
           {busy === 'ALL' ? '수집 중…' : '전체 수집'}
         </Button>
@@ -81,7 +85,7 @@ export default function Sources() {
                   <td className="px-4 py-3 text-sm">
                     {s.lastRun ? (
                       <>
-                        {RESULT[s.lastRun.result]} · {fmtDateTime(s.lastRun.startedAt)}
+                        {RESULT[s.lastRun.result]} · {fmtDateTime(s.lastRun.startedAt)} · {TRIGGER[s.lastRun.triggerType]}
                         <span className="block text-ink-muted">신규 {s.lastRun.createdCount} · 변경 {s.lastRun.updatedCount} · 호출 {s.lastRun.apiCalls}</span>
                         {s.lastRun.errorMessage && <span className="block text-critical">{s.lastRun.errorMessage}</span>}
                       </>
@@ -105,6 +109,7 @@ export default function Sources() {
               <li key={r.id} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-3">
                 <span className="w-36 text-ink-muted">{fmtDateTime(r.startedAt)}</span>
                 <span className="w-24 font-semibold">{r.sourceCode}</span>
+                <span className="w-10 text-ink-muted">{TRIGGER[r.triggerType]}</span>
                 <span className="w-20">{RESULT[r.result]}</span>
                 <span className="text-ink-muted">가져옴 {r.fetchedCount} · 신규 {r.createdCount} · 변경 {r.updatedCount} · 호출 {r.apiCalls} · 시도 {r.attempts}</span>
                 {r.errorMessage && <span className="w-full text-critical">{r.errorMessage}</span>}
