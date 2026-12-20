@@ -23,6 +23,8 @@ cd backend; .\gradlew.bat bootRun
 cd frontend; npm install; npm run dev   # http://localhost:5173
 ```
 
+3)·4) 대신 루트의 `start.cmd`를 실행하면 백엔드·프론트엔드를 최소화 창으로 띄우고 브라우저를 연다(바탕화면 바로가기 대상으로 사용).
+
 Docker Desktop이 있다면 2) 대신 `docker compose up -d` 로 MySQL을 띄울 수 있다 (선택).
 
 테스트: `cd backend; .\gradlew.bat test` (career_radar_test DB 사용)
