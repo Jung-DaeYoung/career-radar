@@ -25,7 +25,7 @@ ai:
     model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
 
 collect:
-  # automatic collection, KST. Saramin: 3 runs x max-pages 5 = 15 calls of the 500/day quota. "-" disables
+  # automatic collection, KST. Saramin 3 x 5 = 15 of 500 calls; Rocketpunch 3 x <=20 = 60 of 100 postings a day. "-" disables
   cron: ${COLLECT_CRON:0 0 7,13,19 * * *}
   mock:
     enabled: ${COLLECT_MOCK_ENABLED:false}
@@ -34,3 +34,9 @@ collect:
     # comma/space separated, empty = all postings changed since the last run (bounded by max-pages)
     keywords: ${SARAMIN_KEYWORDS:}
     max-pages: 5
+  rocketpunch:
+    api-key: ${ROCKETPUNCH_API_KEY:}
+    # optional title/body search word (one string, max 100 chars); empty = every category
+    keyword: ${ROCKETPUNCH_KEYWORD:}
+    # BEGINNER,JUNIOR,MIDLEVEL,SENIOR,EXECUTIVE (comma separated)
+    seniorities: ${ROCKETPUNCH_SENIORITIES:BEGINNER}

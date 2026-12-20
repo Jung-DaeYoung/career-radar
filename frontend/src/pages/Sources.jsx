@@ -12,7 +12,7 @@ const STATUS = {
 const ACCESS = { API: '공식 API', PUBLIC_DATA: '공공 데이터', LINK_ONLY: '사용자 직접 저장', MOCK: '테스트 데이터' }
 const RESULT = { SUCCESS: '성공', PARTIAL: '일부 성공', FAILED: '실패', SKIPPED: '건너뜀' }
 const TRIGGER = { SCHEDULED: '자동', MANUAL: '수동' }
-const KEY_ENV = { SARAMIN: 'SARAMIN_API_KEY' }
+const KEY_ENV = { SARAMIN: 'SARAMIN_API_KEY', ROCKETPUNCH: 'ROCKETPUNCH_API_KEY' }
 
 export default function Sources() {
   const [sources, setSources] = useState(null)

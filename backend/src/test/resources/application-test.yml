@@ -13,3 +13,6 @@ collect:
   saramin:
     access-key: ""   # never call the real API from tests
     page-delay-ms: 0
+  rocketpunch:
+    api-key: ""   # never call the real API from tests
+    minute-wait-ms: 0

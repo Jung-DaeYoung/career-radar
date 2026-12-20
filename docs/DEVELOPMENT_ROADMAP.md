@@ -28,7 +28,7 @@
 - API 없는 사이트용 수동 링크 저장 (`POST /jobs/manual`)
 
 **완료 기준**: 실제 API 키로 1회 이상 실제 공고 수집 성공이 `crawl_runs`에 기록됨, 같은 수집 2회 실행 시 중복 행 0, 소스 하나를 강제로 실패시켜도 다른 소스 수집 성공.
-**선행 조건(사용자)**: 사람인 Open API 인증키 발급 (JOB_SOURCE_RESEARCH 참고).
+**선행 조건(사용자)**: ~~사람인 Open API 인증키~~ → 로켓펀치 App Key + 채용공고 조회 승인 (12-20 변경, JOB_SOURCE_RESEARCH 참고).
 
 ## Phase 4 — AI 추천
 - `ScoreCalculator`(단위 테스트로 가중치별 점수 검증), 기술명 정규화

@@ -11,6 +11,8 @@ public interface JobPostRepository extends JpaRepository<JobPost, Long> {
 
     Optional<JobPost> findBySourceAndExternalId(JobSource source, String externalId);
 
+    boolean existsBySource_CodeAndExternalId(String sourceCode, String externalId);
+
     /** Earliest representative post from another source with the same normalized company/title and deadline. */
     @Query("""
             select p from JobPost p
