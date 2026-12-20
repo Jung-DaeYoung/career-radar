@@ -76,7 +76,9 @@
 ### 다음 할 일
 
 **사람인 실제 수집 확인 (사용자 작업 후)**: 12-20 사람인을 다시 주 소스로 결정. 수집기와 테스트는 Phase 3에서 만들어 두었으므로 코드는 바꾸지 않음
-- [ ] oapi.saramin.co.kr/join에서 이용신청(API 사용 URL, 50자 이상 사용 목적) → 승인 메일 → 앱 등록 → access-key 발급
+- [x] 공개 저장소 생성 https://github.com/Jung-DaeYoung/career-radar (사람인 신청서의 API 사용 URL로 사용)
+- [x] oapi.saramin.co.kr/join에서 이용신청 (12-20 완료)
+- [ ] 승인 메일 → 앱 등록 → access-key 발급
 - [ ] `.env`에 `SARAMIN_API_KEY`(필요하면 `SARAMIN_KEYWORDS`) 추가 → 재시작 → 수집 상태에서 "지금 수집" → `crawl_runs` SUCCESS 확인 (Phase 3 완료 기준)
 - 로켓펀치 수집기는 보조 소스로 남김. 키를 넣지 않으면 실행되지 않음
 
